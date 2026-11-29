@@ -1,3 +1,8 @@
+## New quality tool added
+- jqwik
+- Property based testing that generates seeds, states, and valid action sequences
+- Checks invariants  
+
 ## Bugs to be fixed
 - Shields don't stop poison
 - Losing gold when buying with full inventory
@@ -11,7 +16,7 @@
 - Test other importmant classes (not yet determined)
 
 ## What is to be done
-- Find the location of all the bugs (Either using tests to agent help)
+- Find the location of all the bugs (Either using tests or agent help)
 - Fix these game breaking issues
 - Write tests for importmant gameplay paths that aren't tested
 - Time permitted, fix all bugs in bugs.md using the same method and write more tests for classes or methods

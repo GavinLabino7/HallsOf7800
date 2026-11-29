@@ -40,6 +40,10 @@ The build also declares these quality-check plugins:
 ./mvnw spotbugs:spotbugs                          # SpotBugs; SARIF in target/spotbugsSarif.json
 ```
 
+The JUnit test run also executes jqwik property tests that generate seeds and action sequences to
+check replay and save/continue determinism. jqwik reports a reproducible seed when a generated
+case fails.
+
 A GitHub Actions workflow in `.github/workflows/quality.yml` runs the JUnit regression tests, PIT
 mutation testing, and SpotBugs on every push and pull request. SpotBugs SARIF results are uploaded
 to GitHub Code Scanning when the workflow has permission to do so; uploads are skipped for forked
