@@ -4,15 +4,15 @@
 - Checks invariants  
 
 ## Bugs to be fixed
-- Shields don't stop poison
-- Losing gold when buying with full inventory
-- Continue puts you somewhere else
+- Shields don't stop poison (fixed) 
+- Losing gold when buying with full inventory (fixed) 
+- Continue puts you somewhere else (fixed) 
 - If time permits the rest of the bugs in bugs.md
 
 ## Testing 
 - Important gameplay paths aren't tested 
-  (throw, drop, pickup, stairs, closedoor, wandzapper, examiner)
-- savestore needs to be tested as saving has a bug
+  (throw, drop, pickup, stairs, closedoor, wandzapper, examiner) (Tested)
+- savestore needs to be tested as saving has a bug (Tested)
 - Test other importmant classes (not yet determined)
 
 ## What is to be done
@@ -22,5 +22,7 @@
 - Time permitted, fix all bugs in bugs.md using the same method and write more tests for classes or methods
 
 ## Discovered along the way
-- killMonster in gamesession.java has a big method with a CCM of 16, lowering that would help readability
-- 
+- killMonster in gamesession.java is a big method with a CCM of 16, lowering that would help readability
+- Add testing goals (mutation and jacoco)
+- fix spotbugs backlog
+- add more tests for combat, engine, quest, persist
