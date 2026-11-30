@@ -238,6 +238,25 @@ public class GameSession {
      * @param killer who defeated it, or {@code null} (e.g. it died of poison)
      */
     public void killMonster(Monster monster, Creature killer) {
+        removeMonsterAndDropStolenGold(monster);
+        rewardSpecialMonsterDeath(monster);
+        if (monster.isBoss()) {
+            stats.recordBoss();
+            achievements.onBossDefeated(this);
+        }
+
+        boolean byCompanion = killer instanceof Companion;
+        if (byCompanion) {
+            companion.recordKill();
+        }
+        if (killer != null && (killer.isPlayer() || byCompanion)) {
+            awardPlayerForMonsterKill(monster, byCompanion);
+        } else {
+            messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("collapse") + ".");
+        }
+    }
+
+    private void removeMonsterAndDropStolenGold(Monster monster) {
         contents().removeMonster(monster);
         scheduler.remove(monster);
         signal(monster.isBoss() ? GameEvent.Type.BOSS_DEFEATED : GameEvent.Type.CREATURE_DIED, monster.position());
@@ -245,6 +264,9 @@ public class GameSession {
             contents().addItem(monster.position(), new Gold(monster.stolenGold()));
             messageIfVisible(monster.position(), "Your stolen gold spills onto the floor.");
         }
+    }
+
+    private void rewardSpecialMonsterDeath(Monster monster) {
         if (monster.type() == MonsterType.HOLLOW_REGISTRAR) {
             Position altar = floor.positionsOf(Terrain.ALTAR).stream().findFirst().orElse(monster.position());
             contents().addItem(altar, new QuestItem(QuestItem.Kind.DIPLOMA, 1));
@@ -253,36 +275,33 @@ public class GameSession {
         } else if (monster.isBoss()) {
             message(monster.subject() + " falls! The seal on the stairs below is broken.");
         }
-        if (monster.isBoss()) {
-            stats.recordBoss();
-            achievements.onBossDefeated(this);
+    }
+
+    private void awardPlayerForMonsterKill(Monster monster, boolean byCompanion) {
+        message((byCompanion ? Companion.NAME + " defeats " : "You defeat ") + monster.object() + ".");
+        player.recordKill();
+        stats.recordKill(monster.type());
+        quests.onMonsterKilled(monster.type());
+
+        for (String text : player.gainExperience(monster.type().experience(), rng(RandomStream.EFFECTS))) {
+            message(text);
+            if (text.startsWith("Welcome to level")) {
+                signal(GameEvent.Type.LEVEL_UP, player.position());
+            }
         }
-        boolean byCompanion = killer instanceof Companion;
-        if (byCompanion) {
-            companion.recordKill();
+
+        dropMonsterLoot(monster);
+    }
+
+    private void dropMonsterLoot(Monster monster) {
+        Item drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
+        if (drop == null && player.hasPerk(Perk.SCAVENGER)) {
+            drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
         }
-        if (killer != null && (killer.isPlayer() || byCompanion)) {
-            message((byCompanion ? Companion.NAME + " defeats " : "You defeat ") + monster.object() + ".");
-            player.recordKill();
-            stats.recordKill(monster.type());
-            quests.onMonsterKilled(monster.type());
-            for (String text : player.gainExperience(monster.type().experience(), rng(RandomStream.EFFECTS))) {
-                message(text);
-                if (text.startsWith("Welcome to level")) {
-                    signal(GameEvent.Type.LEVEL_UP, player.position());
-                }
-            }
-            Item drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
-            if (drop == null && player.hasPerk(Perk.SCAVENGER)) {
-                drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
-            }
-            if (drop != null) {
-                contents().addItem(monster.position(), drop);
-                messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("drop") + " "
-                        + drop.describe(identification) + ".");
-            }
-        } else {
-            messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("collapse") + ".");
+        if (drop != null) {
+            contents().addItem(monster.position(), drop);
+            messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("drop") + " "
+                    + drop.describe(identification) + ".");
         }
     }
 
