@@ -3,10 +3,13 @@ package edu.towson.cosc442.halls7800.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
+import edu.towson.cosc442.halls7800.persist.RunRecord;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -44,5 +47,19 @@ class GameSessionTest {
 
         assertEquals(Terrain.DOOR_OPEN, game.floor().terrainAt(new Position(3, 1)));
         assertEquals(new Position(2, 1), game.player().position());
+    }
+
+    @Test
+    void recordsActionsThatConsumeATurnWhileThePlayerIsStunned() {
+        Position startingPosition = game.player().position();
+        game.player().applyEffect(EffectType.STUNNED, 2, 0);
+
+        CommandResult result = game.submit(new MoveCommand(Direction.EAST));
+
+        assertTrue(result.performed());
+        assertEquals(1, game.turn());
+        assertEquals(startingPosition, game.player().position());
+        assertEquals(List.of("M:EAST"), game.recording());
+        assertEquals(List.of("M:EAST"), RunRecord.of(game).actions());
     }
 }

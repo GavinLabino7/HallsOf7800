@@ -20,3 +20,6 @@
 - Fix these game breaking issues
 - Write tests for importmant gameplay paths that aren't tested
 - Time permitted, fix all bugs in bugs.md using the same method and write more tests for classes or methods
+
+## Discovered along the way
+- killMonster in gamesession.java has a big method with a CCM of 16, lowering that would help readability
