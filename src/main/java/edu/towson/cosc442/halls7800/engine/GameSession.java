@@ -30,6 +30,7 @@ import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -53,7 +54,7 @@ import java.util.TreeMap;
  * <p>The session has no dependency on any user-interface library. Everything it does is driven
  * by {@link #submit(Command)}, so the same seed and commands reproduce a run.
  */
-public class GameSession {
+public final class GameSession {
 
     private final long seed;
     private final FloorSource floorSource;
@@ -407,6 +408,7 @@ public class GameSession {
     // ----- the companion -----
 
     /** @return Doc the tiger cub, or {@code null} if Doc has not joined (or is resting) */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The session owns and updates its live companion.")
     public Companion companion() {
         return companion;
     }
@@ -474,6 +476,7 @@ public class GameSession {
     }
 
     /** @return statistics collected so far */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Run systems update the session-owned statistics object.")
     public RunStats stats() {
         return stats;
     }
@@ -776,6 +779,7 @@ public class GameSession {
     }
 
     /** @return the player */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Commands and game systems mutate the session-owned player.")
     public Player player() {
         return player;
     }
@@ -786,11 +790,13 @@ public class GameSession {
      *
      * @return the mutable current floor
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Game systems mutate the session-owned current floor.")
     public Floor floor() {
         return floor;
     }
 
     /** @return a read-only view of the current floor */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "FloorView exposes only read operations for the session-owned floor.")
     public FloorView currentFloor() {
         return floor;
     }
@@ -826,6 +832,7 @@ public class GameSession {
     }
 
     /** @return the turn scheduler */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The session and its game systems share the live turn scheduler.")
     public TurnScheduler scheduler() {
         return scheduler;
     }
@@ -836,6 +843,7 @@ public class GameSession {
     }
 
     /** @return the message log */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The UI reads the session-owned log while game systems append to it.")
     public MessageLog messages() {
         return log;
     }

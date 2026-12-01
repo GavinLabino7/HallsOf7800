@@ -9,6 +9,7 @@ import edu.towson.cosc442.halls7800.progression.Experience;
 import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -154,16 +155,22 @@ public class Player extends Creature {
     // ----- equipment -----
 
     /** @return the pack */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "Game commands mutate the player's owned inventory in place.")
     public Inventory inventory() {
         return inventory;
     }
 
     /** @return the wielded weapon, or {@code null} */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "Equipped items are shared with inventory to preserve item identity and quantity.")
     public Weapon weapon() {
         return weapon;
     }
 
     /** @return the worn armor, or {@code null} */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "Equipped items are shared with inventory to preserve item identity and quantity.")
     public Armor wornArmor() {
         return armor;
     }
@@ -173,6 +180,8 @@ public class Player extends Creature {
      *
      * @param weapon a weapon in the pack, or {@code null} to fight unarmed
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "Equipped weapons must reference the same mutable item held by the inventory.")
     public void setWeapon(Weapon weapon) {
         if (weapon != null && !inventory.contains(weapon)) {
             throw new IllegalArgumentException("Weapon must be in the pack");
@@ -185,6 +194,8 @@ public class Player extends Creature {
      *
      * @param armor armor in the pack, or {@code null}
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "Equipped armor must reference the same mutable item held by the inventory.")
     public void setWornArmor(Armor armor) {
         if (armor != null && !inventory.contains(armor)) {
             throw new IllegalArgumentException("Armor must be in the pack");

@@ -7,6 +7,7 @@ import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.engine.Actor;
 import edu.towson.cosc442.halls7800.engine.GameRules;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Objects;
 
 /**
@@ -32,6 +33,8 @@ public abstract class Creature extends Actor {
      * @param position starting position
      * @param maxHp maximum (and starting) hit points
      */
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+            justification = "The abstract base validates state before subclasses can use the creature.")
     protected Creature(String name, Position position, int maxHp) {
         this.name = Objects.requireNonNull(name, "name");
         this.position = Objects.requireNonNull(position, "position");
@@ -200,6 +203,8 @@ public abstract class Creature extends Actor {
     // ----- effects -----
 
     /** @return this creature's status effects */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "Combat and item systems mutate this creature's owned effect manager.")
     public EffectManager effects() {
         return effects;
     }

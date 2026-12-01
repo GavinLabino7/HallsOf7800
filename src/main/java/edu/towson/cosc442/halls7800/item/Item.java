@@ -1,5 +1,7 @@
 package edu.towson.cosc442.halls7800.item;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 /**
  * Something that can lie on the floor and be carried. Some items stack: a stack is a single
  * {@code Item} with a quantity greater than one.
@@ -14,6 +16,8 @@ public abstract class Item {
     /**
      * @param quantity number of items in the stack (at least 1)
      */
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+            justification = "The abstract base rejects invalid stacks before concrete items are usable.")
     protected Item(int quantity) {
         if (quantity < 1) {
             throw new IllegalArgumentException("quantity must be at least 1");

@@ -26,6 +26,7 @@ import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 /**
  * The JavaFX application: moves between the title screen and the game, and handles saving,
@@ -48,6 +49,8 @@ public class HallsApp extends Application implements TitleScreen.Actions, GameVi
     private Difficulty difficulty = Difficulty.UNDERGRADUATE;
 
     @Override
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "JavaFX supplies the application-owned stage that the app must retain.")
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
         this.seedArgument = getParameters().getNamed().get("seed");

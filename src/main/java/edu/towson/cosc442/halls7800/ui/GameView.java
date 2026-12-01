@@ -26,6 +26,7 @@ import edu.towson.cosc442.halls7800.quest.Quest;
 import edu.towson.cosc442.halls7800.quest.Shop;
 import edu.towson.cosc442.halls7800.world.Trap;
 import java.util.Map;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.text.TextAlignment;
@@ -52,7 +53,7 @@ import javafx.scene.text.FontWeight;
  * at the bottom. All game logic lives in {@link GameSession}; this class only draws it and
  * forwards key presses as commands.
  */
-public class GameView extends BorderPane implements Screen {
+public final class GameView extends BorderPane implements Screen {
 
     /** Receives the player's requests to leave the game screen. */
     public interface Listener {
@@ -116,6 +117,8 @@ public class GameView extends BorderPane implements Screen {
      * @param listener receives requests to leave the game screen
      * @param audio plays music and sound effects
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "The view must retain the live session to render and submit player actions.")
     public GameView(GameSession session, Listener listener, AudioPlayer audio) {
         this.session = session;
         this.listener = listener;

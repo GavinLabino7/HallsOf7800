@@ -32,6 +32,9 @@ public final class CommandCodec {
         String code = parts[0];
         String arg = parts.length > 1 ? parts[1] : null;
         try {
+            if (arg == null && ("M".equals(code) || "R".equals(code) || "U".equals(code) || "T".equals(code))) {
+                throw new IllegalArgumentException("Missing command argument");
+            }
             return switch (code) {
                 case "M" -> new MoveCommand(Direction.valueOf(arg));
                 case "W" -> new WaitCommand();
@@ -45,7 +48,7 @@ public final class CommandCodec {
                 case "BUY", "SELL", "PERK", "SHOP" -> null;
                 default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
             };
-        } catch (NullPointerException | IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Malformed token '" + token + "'", e);
         }
     }
