@@ -1,6 +1,7 @@
 package edu.towson.cosc442.halls7800.persist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import edu.towson.cosc442.halls7800.engine.Difficulty;
 import edu.towson.cosc442.halls7800.engine.GameSession;
@@ -9,6 +10,7 @@ import edu.towson.cosc442.halls7800.engine.SearchCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
 import edu.towson.cosc442.halls7800.world.Direction;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ReplayRunnerTest {
@@ -28,5 +30,21 @@ class ReplayRunnerTest {
         assertEquals(original.turn(), restored.turn());
         assertEquals(original.player().position(), restored.player().position());
         assertEquals(original.render(), restored.render());
+    }
+
+    @Test
+    void replayingAnUnknownActionFailsInsteadOfReturningAPartialRun() {
+        RunRecord record = new RunRecord(1L, Difficulty.UNDERGRADUATE, "Tester", List.of("UNKNOWN"));
+
+        assertThrows(IllegalArgumentException.class, () -> ReplayRunner.replay(record));
+    }
+
+    @Test
+    void replayingAPrefixDoesNotInterpretActionsAfterTheRequestedStep() {
+        RunRecord record = new RunRecord(1L, Difficulty.UNDERGRADUATE, "Tester", List.of("W", "UNKNOWN"));
+
+        GameSession prefix = ReplayRunner.replay(record, 1);
+
+        assertEquals(1, prefix.turn());
     }
 }

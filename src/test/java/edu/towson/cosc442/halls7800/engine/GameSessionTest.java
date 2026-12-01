@@ -46,6 +46,17 @@ class GameSessionTest {
     }
 
     @Test
+    void movingIntoAWallIsRejectedWithoutChangingPositionOrTurn() {
+        Position start = game.player().position();
+
+        CommandResult result = game.submit(new MoveCommand(Direction.NORTH));
+
+        assertFalse(result.performed());
+        assertEquals(start, game.player().position());
+        assertEquals(0, game.turn());
+    }
+
+    @Test
     void walkingIntoAClosedDoorOpensIt() {
         game.submit(new MoveCommand(Direction.EAST));
         game.submit(new MoveCommand(Direction.EAST));

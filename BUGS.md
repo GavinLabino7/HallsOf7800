@@ -1,7 +1,7 @@
 # Bug reports
 
-Reports collected from people who have played The Halls of 7800. They are copied here as they
-were submitted, lightly formatted. They have not been confirmed or investigated yet.
+Reports collected from people who have played The Halls of 7800. Their original wording is
+preserved; investigation status is added to individual reports as they are checked.
 
 ---
 
@@ -47,6 +47,9 @@ Archivist says "You have 1 of 3 pages". The quest log also says 1/3. I checked e
 aren't any more pages.
 
 **Expected:** three pages should finish the quest.
+
+**Status:** Confirmed and fixed. Quest progress now counts the quantity of pages in each stack;
+regression tests cover reaching the goal and losing progress when a page is removed.
 
 ---
 

@@ -27,4 +27,4 @@
 - Mutation-testing gate: at least 20% mutation score for `GameSession`, checked with `mvnw.cmd pitest:mutationCoverage` (current baseline is 22%)
 - Next mutation-testing goal: raise `GameSession` to at least 30% by reviewing surviving and uncovered mutants and adding meaningful tests
 - fix spotbugs backlog (Done; 47 baseline findings resolved)
-- add more tests for combat, engine, quest, persist
+- add more tests for combat, engine, quest, persist (tested)
