@@ -1,22 +1,63 @@
 package edu.towson.cosc442.halls7800.persist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.engine.Difficulty;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
+import edu.towson.cosc442.halls7800.engine.StairsCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
 import edu.towson.cosc442.halls7800.world.Direction;
+import edu.towson.cosc442.halls7800.world.Pathfinder;
+import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Trap;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Provide;
 import net.jqwik.api.Property;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class RunRecordPropertiesTest {
+
+    @TempDir
+    Path directory;
+
+    @Test
+    void continuingSavedRunOnSecondFloorReproducesStateAndNextTurn() {
+        GameSession original = newGame(61L);
+        descendToDepth(original, 2);
+        Position snare = original.contents().traps().entrySet().stream()
+                .filter(entry -> entry.getValue().type() == Trap.Type.SNARE)
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Seed 61 should have a snare on the second floor"));
+        moveToPosition(original, snare);
+        assertTrue(original.player().kills() > 0, "The recorded run should include a defeated monster");
+        assertTrue(original.player().effects().has(EffectType.STUNNED));
+
+        SaveStore store = new SaveStore(directory);
+        store.saveRun(RunRecord.of(original));
+        RunRecord saved = new SaveStore(directory).loadRun().orElseThrow();
+        GameSession continued = ReplayRunner.replay(saved);
+
+        assertEquals(2, continued.depth());
+        assertSameState(original, continued);
+
+        original.submit(new WaitCommand());
+        continued.submit(new WaitCommand());
+        assertSameState(original, continued);
+    }
 
     @Property(tries = 50)
     void replayingSavedActionsReproducesTheRun(
@@ -74,15 +115,47 @@ class RunRecordPropertiesTest {
         }
     }
 
+    private static void descendToDepth(GameSession session, int targetDepth) {
+        while (session.depth() < targetDepth) {
+            Position stairs = session.floor().exit();
+            assertNotNull(stairs);
+            moveToPosition(session, stairs);
+            assertTrue(session.submit(StairsCommand.descend()).performed());
+        }
+    }
+
+    private static void moveToPosition(GameSession session, Position target) {
+        int steps = 0;
+        while (!session.player().position().equals(target)) {
+            assertTrue(steps++ < 500, "Player did not reach " + target);
+            List<Position> path = Pathfinder.findPath(
+                    session.floor(), session.player().position(), target, true,
+                    position -> session.contents().trapAt(position) != null && !position.equals(target));
+            assertFalse(path.isEmpty(), "Target should be reachable: " + target);
+            Position next = path.get(0);
+            Direction direction = Direction.toward(session.player().position(), next).orElseThrow();
+            session.submit(new MoveCommand(direction));
+            assertTrue(session.player().isAlive(), "Player died while reaching " + target);
+        }
+    }
+
     private static void assertSameState(GameSession expected, GameSession actual) {
         assertEquals(expected.turn(), actual.turn());
         assertEquals(expected.phase(), actual.phase());
         assertEquals(expected.floor().depth(), actual.floor().depth());
         assertEquals(expected.player().position(), actual.player().position());
         assertEquals(expected.player().hp(), actual.player().hp());
+        assertEquals(expected.player().kills(), actual.player().kills());
+        assertEquals(effectSnapshots(expected), effectSnapshots(actual));
         assertEquals(expected.render(), actual.render());
         assertEquals(monsterSnapshots(expected), monsterSnapshots(actual));
         assertEquals(RunRecord.of(expected), RunRecord.of(actual));
+    }
+
+    private static List<String> effectSnapshots(GameSession session) {
+        return session.player().effects().active().stream()
+                .map(effect -> effect.type() + ":" + effect.remaining() + ":" + effect.magnitude())
+                .toList();
     }
 
     private static List<String> monsterSnapshots(GameSession session) {

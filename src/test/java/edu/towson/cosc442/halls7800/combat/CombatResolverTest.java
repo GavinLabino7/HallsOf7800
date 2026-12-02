@@ -47,6 +47,24 @@ class CombatResolverTest {
     }
 
     @Test
+    void partiallyShieldedHitCanStillInflictPoison() {
+        player.effects().apply(EffectType.SHIELDED, 4, 2);
+        AttackProfile poisonAttack = new AttackProfile(
+                10, 4, 4, DamageType.PHYSICAL, 0,
+                EffectType.POISONED, 100, 4, 1, "bite");
+        ScriptedRng rng = new ScriptedRng(10, 50, 0, 0);
+
+        AttackResult result = CombatResolver.resolve(goblin, player, poisonAttack, rng);
+
+        assertTrue(result.hit());
+        assertEquals(2, result.damage());
+        assertEquals(2, result.absorbed());
+        assertEquals(EffectType.POISONED, result.inflicted());
+        assertTrue(player.effects().has(EffectType.POISONED));
+        assertEquals(0, player.effects().magnitude(EffectType.SHIELDED));
+    }
+
+    @Test
     void missedAttackDoesNotDamageOrInflictItsEffect() {
         AttackProfile poisonAttack = new AttackProfile(
                 10, 1, 1, DamageType.PHYSICAL, 0,
