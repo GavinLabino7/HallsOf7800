@@ -28,3 +28,5 @@
 - Next mutation-testing goal: raise `GameSession` to at least 30% by reviewing surviving and uncovered mutants and adding meaningful tests
 - fix spotbugs backlog (Done; 47 baseline findings resolved)
 - add more tests for combat, engine, quest, persist (tested)
+
+- Code wide mutation score should be looked at rather than just in gamesession
