@@ -29,7 +29,7 @@ jobs:
         run: xvfb-run -a ./mvnw clean test
 
       - name: Run PIT mutation testing
-        run: ./mvnw org.pitest:pitest-maven:mutationCoverage
+        run: xvfb-run -a ./mvnw org.pitest:pitest-maven:mutationCoverage
 
       - name: Run SpotBugs
         run: ./mvnw spotbugs:spotbugs
