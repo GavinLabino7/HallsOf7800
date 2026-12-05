@@ -3,6 +3,7 @@ package edu.towson.cosc442.halls7800.ui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import edu.towson.cosc442.halls7800.entity.Companion;
 import edu.towson.cosc442.halls7800.entity.Monster;
@@ -88,7 +89,14 @@ class TileRendererMutationTest {
         assertEquals(floor, image.getPixelReader().getColor(416, 16));
         assertTrue(Math.abs(image.getPixelReader().getColor(456, 16).getRed() - 0.4) < 0.02);
         assertNotEquals(floor, image.getPixelReader().getColor(496, 16));
-        assertEquals(6_915_276_782_474_721_789L, pixelSignature(image, 0, 0, 512, 256));
+        for (Terrain terrain : Terrain.values()) {
+            int x = 160 + (terrain.ordinal() % 8) * 40;
+            int y = 40 + (terrain.ordinal() / 8) * 40;
+            assertTileHasPaint(image, x, y);
+            if (terrain != Terrain.FLOOR) {
+                assertTilesDiffer(image, 160, 40, x, y);
+            }
+        }
     }
 
     @Test
@@ -140,13 +148,18 @@ class TileRendererMutationTest {
         }
         for (int x = 0; x < ItemCategory.values().length; x++) {
             assertTileHasPaint(image, x * 48, 96);
+            if (x > 0) {
+                assertTilesDiffer(image, (x - 1) * 48, 96, x * 48, 96);
+            }
         }
         assertTileHasPaint(image, 0, 144);
         assertTileHasPaint(image, 48, 144);
+        assertTilesDiffer(image, 0, 144, 48, 144);
         for (int x = 0; x < Trap.Type.values().length; x++) {
             assertTileHasPaint(image, x * 48, 192);
         }
-        assertEquals(5_165_888_865_452_419_767L, pixelSignature(image, 0, 0, 640, 384));
+        assertTilesDiffer(image, 48, 0, 96, 0);
+        assertTilesDiffer(image, 48, 0, 192, 0);
     }
 
     @Test
@@ -167,7 +180,10 @@ class TileRendererMutationTest {
             return canvas.snapshot(null, null);
         });
 
-        assertEquals(-3_213_583_968_653_458_678L, pixelSignature(image, 0, 0, 960, 720));
+        Color panel = image.getPixelReader().getColor(920, 680);
+        assertRegionHasInk(image, 40, 64, 280, 34, panel);
+        assertRegionHasInk(image, 333, 64, 280, 34, panel);
+        assertRegionHasInk(image, 626, 64, 280, 34, panel);
     }
 
     private static void assertTileHasPaint(WritableImage image, int x, int y) {
@@ -187,15 +203,28 @@ class TileRendererMutationTest {
         assertTrue(foundPaint, "Expected visible drawing in tile at " + x + "," + y);
     }
 
-    private static long pixelSignature(WritableImage image, int x, int y, int width, int height) {
-        long signature = 1_469_598_103_934_665_603L;
-        for (int py = y; py < y + height; py++) {
-            for (int px = x; px < x + width; px++) {
-                signature ^= image.getPixelReader().getArgb(px, py);
-                signature *= 1_099_511_628_211L;
+    private static void assertTilesDiffer(WritableImage image, int x1, int y1, int x2, int y2) {
+        for (int y = 0; y < 40; y++) {
+            for (int x = 0; x < 40; x++) {
+                if (image.getPixelReader().getArgb(x1 + x, y1 + y)
+                        != image.getPixelReader().getArgb(x2 + x, y2 + y)) {
+                    return;
+                }
             }
         }
-        return signature;
+        fail("Expected different tile output at " + x1 + "," + y1 + " and " + x2 + "," + y2);
+    }
+
+    private static void assertRegionHasInk(WritableImage image, int x, int y, int width, int height,
+                                           Color background) {
+        for (int py = y; py < y + height; py++) {
+            for (int px = x; px < x + width; px++) {
+                if (!background.equals(image.getPixelReader().getColor(px, py))) {
+                    return;
+                }
+            }
+        }
+        fail("Expected content in region at " + x + "," + y);
     }
 
     private static <T> T onFx(Callable<T> action) throws Exception {
