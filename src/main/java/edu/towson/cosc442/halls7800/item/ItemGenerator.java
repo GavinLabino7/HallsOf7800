@@ -95,7 +95,7 @@ public class ItemGenerator {
     public Weapon randomWeapon(int depth, Rng rng) {
         WeightedTable<Weapon.Kind> table = new WeightedTable<>();
         for (Weapon.Kind k : Weapon.Kind.values()) {
-            if (k.minDepth() <= depth) {
+            if (k != Weapon.Kind.MASTER_SWORD && k.minDepth() <= depth) {
                 table.add(k, k.spawnWeight());
             }
         }
@@ -205,8 +205,17 @@ public class ItemGenerator {
      *         potion of healing
      */
     public List<Item> startingKit() {
+        return startingKit(null);
+    }
+
+    /**
+     * @param playerName the adventurer's name
+     * @return the starting kit, with a special sword for Link
+     */
+    public List<Item> startingKit(String playerName) {
+        Weapon.Kind startingWeapon = "Link".equals(playerName) ? Weapon.Kind.MASTER_SWORD : Weapon.Kind.DAGGER;
         return List.of(
-                new Weapon(Weapon.Kind.DAGGER, 0, true),
+                new Weapon(startingWeapon, 0, true),
                 new Armor(Armor.Kind.TU_HOODIE, 0, true),
                 new Food(Food.Kind.TRAIL_RATION, 1),
                 new Food(Food.Kind.ENERGY_BAR, 1),

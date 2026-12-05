@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.util.ScriptedRng;
 import org.junit.jupiter.api.Test;
 
@@ -69,5 +70,36 @@ class ItemGeneratorMutationTest {
         assertTrue(armor.isKnown());
         assertEquals(2, kit.stream().filter(Food.class::isInstance).count());
         assertEquals(Potion.Kind.HEALING, assertInstanceOf(Potion.class, kit.get(4)).kind());
+    }
+
+    @Test
+    void linkStartsWithMasterSwordAndItIsNotRandomLoot() {
+        var kit = generator.startingKit("Link");
+        Weapon sword = assertInstanceOf(Weapon.class, kit.get(0));
+
+        assertEquals(Weapon.Kind.MASTER_SWORD, sword.kind());
+        assertEquals(20, sword.profile(0).minDamage());
+        assertEquals(25, sword.profile(0).maxDamage());
+        assertEquals(0, sword.accuracyBonus());
+        assertEquals(10, sword.profile(0).critPercent());
+        assertEquals(100, sword.attackCost());
+
+        Rng highestRoll = new Rng() {
+            @Override
+            public long nextLong() {
+                return 0;
+            }
+
+            @Override
+            public int nextInt(int bound) {
+                return bound - 1;
+            }
+
+            @Override
+            public double nextDouble() {
+                return 0;
+            }
+        };
+        assertEquals(Weapon.Kind.GREAT_HAMMER, generator.randomWeapon(10, highestRoll).kind());
     }
 }

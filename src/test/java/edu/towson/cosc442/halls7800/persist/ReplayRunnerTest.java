@@ -9,6 +9,7 @@ import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
+import edu.towson.cosc442.halls7800.item.Weapon;
 import edu.towson.cosc442.halls7800.world.Direction;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ class ReplayRunnerTest {
     @Test
     void savedRecordReplaysToTheSameState() {
         GameSession original = GameFactory.newGame(2024L, "Ada", Difficulty.GRADUATE);
+        assertEquals(Weapon.Kind.DAGGER, original.player().weapon().kind());
         for (int i = 0; i < 5; i++) {
             original.submit(new MoveCommand(Direction.EAST));
             original.submit(new SearchCommand());
@@ -30,6 +32,18 @@ class ReplayRunnerTest {
         assertEquals(original.turn(), restored.turn());
         assertEquals(original.player().position(), restored.player().position());
         assertEquals(original.render(), restored.render());
+    }
+
+    @Test
+    void replayForLinkRecreatesTheMasterSwordStartingKit() {
+        GameSession original = GameFactory.newGame(2024L, "Link", Difficulty.GRADUATE);
+        RunRecord saved = RunRecord.parse(RunRecord.of(original).toText());
+
+        GameSession restored = ReplayRunner.replay(saved);
+
+        assertEquals(Weapon.Kind.MASTER_SWORD, original.player().weapon().kind());
+        assertEquals(Weapon.Kind.MASTER_SWORD, restored.player().weapon().kind());
+        assertEquals(RunRecord.of(original), RunRecord.of(restored));
     }
 
     @Test

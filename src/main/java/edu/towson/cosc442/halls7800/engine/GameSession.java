@@ -603,7 +603,7 @@ public final class GameSession {
     }
 
     private void giveStartingKit() {
-        for (Item item : itemGenerator.startingKit()) {
+        for (Item item : itemGenerator.startingKit(player.name())) {
             player.inventory().add(item);
             identification.identify(item);
             if (item instanceof Weapon w && player.weapon() == null) {
