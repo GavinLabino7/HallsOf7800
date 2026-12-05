@@ -24,8 +24,8 @@
 ## Discovered along the way
 - killMonster in gamesession.java is a big method with a CCM of 16, lowering that would help readability (Done)
 - Quality gates: JaCoCo minimums of 40% line coverage and 30% branch coverage project-wide, enforced by `mvnw.cmd verify`
-- Mutation-testing gate: at least 20% mutation score for `GameSession`, checked with `mvnw.cmd pitest:mutationCoverage` (current baseline is 22%)
-- Next mutation-testing goal: raise `GameSession` to at least 30% by reviewing surviving and uncovered mutants and adding meaningful tests
+- Mutation-testing gate: at least 50% mutation score for all code, checked with `mvnw.cmd pitest:mutationCoverage` (current baseline is 22%)
+- Next mutation-testing goal: raise all code to at least 50% by reviewing surviving and uncovered mutants and adding meaningful tests
 - fix spotbugs backlog (Done; 47 baseline findings resolved)
 - add more tests for combat, engine, quest, persist (tested)
 
