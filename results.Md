@@ -28,3 +28,29 @@ ui.audio: Line - 0% Branch - 0%
 - 5 bugs listed in bugs.md are present
 - overall low branch coverage
 - no enforced coverage threshold in pom.xml
+
+## Final Baseline
+
+## index.html
+instructions - 76%
+branches - 61%
+lines - 74%
+methods - 82%
+classes - 97%
+
+## Coverage by subsystem
+world: Line - 93% Branch - 78%
+util: Line - 84% Branch - 75%
+effect: Line - 82% Branch - 70%
+progression: Line - 90% Branch - 71%
+gen: Line - 78% Branch - 67%
+item: Line - 88% Branch - 82%
+entity: Line - 88% Branch - 71%
+combat: Line - 89% Branch - 71%
+engine: Line - 78% Branch - 61%
+persist: Line - 81% Branch - 65%
+quest: Line - 77% Branch - 65%
+ui: Line - 44% Branch - 21%
+app: Line - 33% Branch - 44%
+ui.audio: Line - 63% Branch - 48%
+
