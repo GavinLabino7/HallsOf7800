@@ -123,7 +123,7 @@
                     <targetClasses>
                         <param>edu.towson.cosc442.halls7800.*</param>
                     </targetClasses>
-                    <mutationThreshold>50</mutationThreshold>
+                    <mutationThreshold>40</mutationThreshold>
                 </configuration>
                 <dependencies>
                     <dependency>

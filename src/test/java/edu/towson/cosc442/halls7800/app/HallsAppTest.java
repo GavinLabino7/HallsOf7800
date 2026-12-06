@@ -21,4 +21,11 @@ class HallsAppTest {
             assertTrue(seed >= 1 && seed < 1_000_000_000L);
         }
     }
+
+    @Test
+    void numericWordsAndWhitespaceRetainAStableSeed() {
+        assertEquals(0L, HallsApp.parseSeed("0"));
+        assertEquals(Long.MAX_VALUE, HallsApp.parseSeed("9223372036854775807"));
+        assertEquals("tiger".toLowerCase().hashCode(), HallsApp.parseSeed(" Tiger "));
+    }
 }
