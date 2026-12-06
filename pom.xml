@@ -101,12 +101,12 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.40</minimum>
+                                            <minimum>0.50</minimum>
                                         </limit>
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.30</minimum>
+                                            <minimum>0.50</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -123,7 +123,7 @@
                     <targetClasses>
                         <param>edu.towson.cosc442.halls7800.*</param>
                     </targetClasses>
-                    <mutationThreshold>20</mutationThreshold>
+                    <mutationThreshold>50</mutationThreshold>
                 </configuration>
                 <dependencies>
                     <dependency>

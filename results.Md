@@ -54,3 +54,8 @@ ui: Line - 44% Branch - 21%
 app: Line - 33% Branch - 44%
 ui.audio: Line - 63% Branch - 48%
 
+## Risks and weaknesses remaining
+- The guardian-floor bug remains unresolved: players can fall past a guardian before defeating it
+- The UI subsystem has comparatively low coverage at 44% line and 21% branch coverage
+- Quest and persistence branch coverage remains 65%, leaving meaningful state combinations uncovered
+
